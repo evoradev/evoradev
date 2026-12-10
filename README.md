@@ -1,6 +1,6 @@
 <div align="center">
 
-# Rafael Évora
+# Rafael de Oliveira Évora
 
 **Software Engineer** · Backend · AI · Software Architecture · Game Development
 
