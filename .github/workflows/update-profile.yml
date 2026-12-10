@@ -18,6 +18,7 @@ jobs:
     steps:
       # 1. Contribution, language-by-commit and commit-time cards
       - uses: vn7n24fzkq/github-profile-summary-cards@release
+        continue-on-error: true # never block the README update
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -35,7 +36,9 @@ jobs:
 
       - name: Update README
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Optional: add a GH_PAT secret to also include commits that the
+          # default token cannot see. Falls back to the built-in token.
+          GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
           GH_USER: ${{ github.repository_owner }}
         run: python scripts/update_readme.py
 
@@ -43,6 +46,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase --quiet
           git add README.md
           git diff --cached --quiet || git commit -m "chore: update profile activity"
           git push
