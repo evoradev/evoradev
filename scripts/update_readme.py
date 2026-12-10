@@ -1,3 +1,10 @@
+"""Update the profile README with recent commits and the stack behind them.
+
+Fetches the user's latest public commits (GitHub search API), looks up the
+primary language of each repository and rewrites the marked sections of
+README.md.
+"""
+
 import json
 import os
 import re
@@ -22,25 +29,34 @@ LOGOS = {
 }
 
 
-def api(path, params=None):
+def api(path, params=None, auth=True):
     url = f"https://api.github.com{path}"
     if params:
         url += "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={
         "Accept": "application/vnd.github+json",
         "User-Agent": f"{USER}-readme-updater",
-        **({"Authorization": f"Bearer {TOKEN}"} if TOKEN else {}),
+        **({"Authorization": f"Bearer {TOKEN}"} if TOKEN and auth else {}),
     })
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r)
 
 
 def recent_commits(n):
-    data = api("/search/commits", {
-        "q": f"author:{USER}", "sort": "author-date",
-        "order": "desc", "per_page": n,
-    })
-    return data.get("items", [])
+    params = {"q": f"author:{USER}", "sort": "author-date",
+              "order": "desc", "per_page": n}
+    try:
+        items = api("/search/commits", params).get("items", [])
+    except Exception as e:
+        print(f"Authenticated search failed ({e}); retrying without token.")
+        items = []
+    if not items and TOKEN:
+        # The Actions token is scoped to this repository; public search
+        # works without it.
+        items = api("/search/commits", params, auth=False).get("items", [])
+    # Ignore automated commits made to the profile repository itself.
+    return [it for it in items
+            if it["repository"]["full_name"].lower() != f"{USER}/{USER}".lower()]
 
 
 _lang_cache = {}
@@ -51,7 +67,11 @@ def repo_language(full_name):
         try:
             _lang_cache[full_name] = api(f"/repos/{full_name}").get("language")
         except Exception:
-            _lang_cache[full_name] = None
+            try:
+                _lang_cache[full_name] = api(
+                    f"/repos/{full_name}", auth=False).get("language")
+            except Exception:
+                _lang_cache[full_name] = None
     return _lang_cache[full_name]
 
 
