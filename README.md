@@ -42,16 +42,7 @@ Open to freelance work — feel free to reach out on [LinkedIn](https://www.link
 ### Recent commits
 
 <!--START:activity-->
-| Date | Repository | Language | Commit |
-|---|---|---|---|
-| Dec 17, 2026 | 🔒 Private | TypeScript | _private_ |
-| Dec 17, 2026 | 🔒 Private | Python | _private_ |
-| Dec 10, 2026 | 🔒 Private | C# | _private_ |
-| Dec 10, 2026 | 🔒 Private | C# | _private_ |
-| Dec 10, 2026 | 🔒 Private | C# | _private_ |
-| Dec 08, 2026 | 🔒 Private | C# | _private_ |
-| Dec 08, 2026 | 🔒 Private | C# | _private_ |
-| Dec 07, 2026 | 🔒 Private | C# | _private_ |
+<table><tr><td valign="top" width="50%"><table><tr><th>Repository</th><th>Commit</th></tr><tr><td>🔒 Private<br><sub>TypeScript</sub></td><td><i>private</i><br><sub>Dec 17</sub></td></tr><tr><td>🔒 Private<br><sub>Python</sub></td><td><i>private</i><br><sub>Dec 17</sub></td></tr><tr><td>🔒 Private<br><sub>C#</sub></td><td><i>private</i><br><sub>Dec 10</sub></td></tr><tr><td>🔒 Private<br><sub>C#</sub></td><td><i>private</i><br><sub>Dec 10</sub></td></tr><tr><td>🔒 Private<br><sub>C#</sub></td><td><i>private</i><br><sub>Dec 10</sub></td></tr><tr><td>🔒 Private<br><sub>C#</sub></td><td><i>private</i><br><sub>Dec 08</sub></td></tr><tr><td>🔒 Private<br><sub>C#</sub></td><td><i>private</i><br><sub>Dec 08</sub></td></tr><tr><td>🔒 Private<br><sub>C#</sub></td><td><i>private</i><br><sub>Dec 07</sub></td></tr></table></td><td valign="top" width="50%"><table><tr><th>Repository</th><th>Commit</th></tr><tr><td>🔒 Private<br><sub>C#</sub></td><td><i>private</i><br><sub>Dec 07</sub></td></tr><tr><td>🔒 Private<br><sub>C#</sub></td><td><i>private</i><br><sub>Dec 07</sub></td></tr><tr><td>🔒 Private<br><sub>TypeScript</sub></td><td><i>private</i><br><sub>Nov 21</sub></td></tr><tr><td>🔒 Private<br><sub>TypeScript</sub></td><td><i>private</i><br><sub>Nov 21</sub></td></tr><tr><td><a href="https://github.com/evoradev/Lexical-and-Syntactic-Analyser">Lexical-and-Synta…</a><br><sub>Java</sub></td><td><a href="https://github.com/evoradev/Lexical-and-Syntactic-Analyser/commit/f1e5c217ab872fd94c5fc15fb8aa662f08493b08">Feat. compilador e executar…</a><br><sub>Nov 18</sub></td></tr><tr><td>🔒 Private<br><sub>TypeScript</sub></td><td><i>private</i><br><sub>Nov 06</sub></td></tr><tr><td>🔒 Private<br><sub>Python</sub></td><td><i>private</i><br><sub>Oct 15</sub></td></tr><tr><td>🔒 Private<br><sub>Python</sub></td><td><i>private</i><br><sub>Oct 15</sub></td></tr></table></td></tr></table>
 <!--END:activity-->
 
 ---
