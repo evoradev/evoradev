@@ -31,6 +31,8 @@ MAX_COMMITS = int(os.environ.get("MAX_COMMITS", "16"))
 SHOW_PRIVATE = os.environ.get("SHOW_PRIVATE_DETAILS", "").lower() == "true"
 STACK_DAYS = int(os.environ.get("STACK_DAYS", "90"))       # window for the stack
 HISTORY_DAYS = int(os.environ.get("HISTORY_DAYS", "365"))  # window for the charts
+REPO_CHARS = 18  # truncation keeps both tables side by side
+MSG_CHARS = 28
 TZ_OFFSET = float(os.environ.get("TZ_OFFSET_HOURS", "-3"))
 PROFILE_REPO = f"{USER}/{USER}".lower()
 NOW = datetime.now(timezone.utc)
@@ -187,30 +189,34 @@ def badge(lang):
             f'&logo={slug}&logoColor=white" alt="{lang}"/>')
 
 
+def _cut(text, n):
+    return text if len(text) <= n else text[:n - 1].rstrip() + "…"
+
+
 def commit_row(c):
     date = parse_date(c["date"]).strftime("%b %d")
     lang = escape(c["language"] or "—")
     if c["private"] and not SHOW_PRIVATE:
         repo_cell = f"🔒 Private<br><sub>{lang}</sub>"
-        msg_cell = "<sub><i>private</i></sub>"
+        msg_cell = f"<i>private</i><br><sub>{date}</sub>"
+        return f"<tr><td>{repo_cell}</td><td>{msg_cell}</td></tr>"
+    msg = escape(_cut(c["message"].splitlines()[0].strip(), MSG_CHARS))
+    repo = c["repo"]
+    if repo.lower().startswith(USER.lower() + "/"):
+        repo = repo.split("/", 1)[1]
+    repo = escape(_cut(repo, REPO_CHARS))
+    if c["private"]:  # links to private repositories would 404 for visitors
+        repo_cell = f"🔒 {repo}<br><sub>{lang}</sub>"
+        msg_cell = f"{msg}<br><sub>{date}</sub>"
     else:
-        msg = c["message"].splitlines()[0].strip()
-        msg = escape(msg if len(msg) <= 40 else msg[:37] + "...")
-        repo = c["repo"].split("/", 1)[1] if c["repo"].lower().startswith(
-            USER.lower() + "/") else c["repo"]
-        if c["private"]:  # links to private repos would 404 for visitors
-            repo_cell = f"🔒 {escape(repo)}<br><sub>{lang}</sub>"
-            msg_cell = msg
-        else:
-            repo_cell = (f'<a href="https://github.com/{c["repo"]}">{escape(repo)}</a>'
-                         f"<br><sub>{lang}</sub>")
-            msg_cell = f'<a href="{c["url"]}">{msg}</a>'
-    return f"<tr><td><sub>{date}</sub></td><td>{repo_cell}</td><td>{msg_cell}</td></tr>"
+        repo_cell = (f'<a href="https://github.com/{c["repo"]}">{repo}</a>'
+                     f"<br><sub>{lang}</sub>")
+        msg_cell = f'<a href="{c["url"]}">{msg}</a><br><sub>{date}</sub>'
+    return f"<tr><td>{repo_cell}</td><td>{msg_cell}</td></tr>"
 
 
 def commit_table(rows):
-    head = "<tr><th>Date</th><th>Repository</th><th>Commit</th></tr>"
-    return "<table>" + head + "".join(rows) + "</table>"
+    return "<table><tr><th>Repository</th><th>Commit</th></tr>" + "".join(rows) + "</table>"
 
 
 def build_activity(commits):
@@ -264,8 +270,9 @@ def build_charts(commits, calendar, total):
         wk_start = start + timedelta(days=7 * w)
         count = sum(daily.get((wk_start + timedelta(days=d)).isoformat(), 0) for d in range(7))
         label = ""
-        if wk_start.month != last_month and w % 4 == 0 or w == 0:
-            label = wk_start.strftime("%b %y")
+        if last_month is not None and wk_start.month != last_month:
+            # first week of each month; the year only appears on January
+            label = wk_start.strftime("%b '%y" if wk_start.month == 1 else "%b")
         last_month = wk_start.month
         weeks.append((label, count))
 
@@ -278,20 +285,13 @@ def build_charts(commits, calendar, total):
 
     sign = "+" if TZ_OFFSET >= 0 else "−"
     tz_label = f"UTC{sign}{abs(TZ_OFFSET):g}"
-    lang_svg = charts.languages_card(langs)
-    lang_h = int(re.search(r'height="(\d+)"', lang_svg).group(1))
+    card_h = max(230, 62 + min(len(langs), 7) * 26 + 12)  # same height side by side
     files = {
         "contributions.svg": charts.contributions_card(
             weeks, total or 0, len(recent), len(repos), len(private_repos)),
-        "languages.svg": lang_svg,
-        "hours.svg": charts.hours_card(hours, tz_label, height=max(lang_h, 230)),
+        "languages.svg": charts.languages_card(langs, min_height=card_h),
+        "hours.svg": charts.hours_card(hours, tz_label, height=card_h),
     }
-    if lang_h < 230:  # keep the two side-by-side cards the same height
-        files["languages.svg"] = re.sub(
-            r'height="\d+" viewBox="0 0 (\d+) \d+"',
-            lambda m: f'height="230" viewBox="0 0 {m.group(1)} 230"', lang_svg, count=1)
-        files["languages.svg"] = files["languages.svg"].replace(
-            f'height="{lang_h - 1}" rx="8"', 'height="229" rx="8"')
     for name, svg in files.items():
         with open(os.path.join(ASSETS, name), "w", encoding="utf-8") as f:
             f.write(svg)
