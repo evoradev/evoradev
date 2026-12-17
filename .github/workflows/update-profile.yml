@@ -26,7 +26,8 @@ jobs:
       - uses: vn7n24fzkq/github-profile-summary-cards@release
         continue-on-error: true # never block the README update
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # With GH_PAT the cards also count private repositories
+          GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
         with:
           USERNAME: ${{ github.repository_owner }}
           BRANCH_NAME: main
@@ -38,10 +39,12 @@ jobs:
 
       - name: Update README
         env:
-          # Optional: add a GH_PAT secret to also include commits that the
-          # default token cannot see. Falls back to the built-in token.
+          # GH_PAT (personal token) enables private repositories.
+          # Without it, only public commits are shown.
           GITHUB_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
           GH_USER: ${{ github.repository_owner }}
+          # "true" shows private repo names and commit messages publicly
+          SHOW_PRIVATE_DETAILS: "false"
         run: python scripts/update_readme.py
 
       # 4. Commit first, then sync with any push made by step 2, then push
