@@ -16,7 +16,13 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      # 1. Contribution, language-by-commit and commit-time cards
+      # 1. Check out the repository first: every later step needs it
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      # 2. Contribution, language-by-commit and commit-time cards
+      #    (commits and pushes the SVGs on its own)
       - uses: vn7n24fzkq/github-profile-summary-cards@release
         continue-on-error: true # never block the README update
         env:
@@ -25,11 +31,7 @@ jobs:
           USERNAME: ${{ github.repository_owner }}
           BRANCH_NAME: main
 
-      # 2. Recent commits and current stack
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-
+      # 3. Recent commits and current stack
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -42,11 +44,16 @@ jobs:
           GH_USER: ${{ github.repository_owner }}
         run: python scripts/update_readme.py
 
+      # 4. Commit first, then sync with any push made by step 2, then push
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase --quiet
           git add README.md
-          git diff --cached --quiet || git commit -m "chore: update profile activity"
-          git push
+          if git diff --cached --quiet; then
+            echo "README unchanged."
+            exit 0
+          fi
+          git commit -m "chore: update profile activity"
+          git pull --rebase origin main
+          git push origin HEAD:main
