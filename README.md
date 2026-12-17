@@ -59,9 +59,9 @@ Open to freelance work — feel free to reach out on [LinkedIn](https://www.link
 ### Activity
 
 <p align="center">
-  <img src="./profile-summary-card-output/github_dark/0-profile-details.svg" alt="Contributions" width="100%"/>
+  <img src="./assets/contributions.svg" alt="Contributions in the last year" width="100%"/>
 </p>
 <p align="center">
-  <img src="./profile-summary-card-output/github_dark/2-most-commit-language.svg" alt="Languages by commit" width="49%"/>
-  <img src="./profile-summary-card-output/github_dark/4-productive-time.svg" alt="Commit times" width="49%"/>
+  <img src="./assets/languages.svg" alt="Languages by commit" width="49%"/>
+  <img src="./assets/hours.svg" alt="Commits by hour" width="49%"/>
 </p>
